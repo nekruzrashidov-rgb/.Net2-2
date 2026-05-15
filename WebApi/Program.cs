@@ -2,6 +2,7 @@ using Infrastructure.Data;
 using Infrastructure.Infrastructure;
 using Infrastructure.Services;
 using Serilog;
+using WebApi.Middlewares;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,5 +45,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseMiddleware<LoggingMiddleware>();
+app.UseMiddleware<ExeptionMiddleware>();
+app.UseMiddleware<LoggerMiddleware>();
 app.MapControllers();
 app.Run();

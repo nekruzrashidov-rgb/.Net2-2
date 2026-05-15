@@ -27,7 +27,7 @@ public class CarService(DataContext context, ILogger<CarService> _logger) : ICar
 
             if (exists > 0)
             {
-                System.Console.WriteLine("Student with this Email or Phone already exists.");
+                System.Console.WriteLine("Car with this Model or Manufacturer already exists.");
                 _logger.LogWarning("Car with this Model and Manufacturer already exists.");
                 return false;
             }
@@ -92,6 +92,24 @@ public class CarService(DataContext context, ILogger<CarService> _logger) : ICar
         {
             using var connection = context.GetConnection();
             await connection.OpenAsync();
+
+            
+            if (string.IsNullOrEmpty(car.Model) || string.IsNullOrEmpty(car.Manufacturer) || car.Year <= 0 || car.PricePerDay <= 0)
+            {
+                System.Console.WriteLine("Invalid car data. Model, Manufacturer cannot be null or empty. Year and PricePerDay must be greater than 0.");
+                return false;
+            }
+
+            const string checkSql = "select from cars where Model = @Model and Manufacturer = @Manufacturer";
+            var exists = await connection.ExecuteScalarAsync<int>(checkSql, car);
+
+            if (exists > 0)
+            {
+                System.Console.WriteLine("Car with this Model or Manufacturer already exists.");
+                _logger.LogWarning("Car with this Model and Manufacturer already exists.");
+                return false;
+            }
+
 
             const string sql = @"update cars set Model = @Model, Manufacturer = @Manufacturer, Year = @Year, PricePerDay = @PricePerDay where CarId = @CarId";
             var result = await connection.ExecuteAsync(sql, car);
